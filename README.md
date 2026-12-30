@@ -1,4 +1,4 @@
-# 2026 Recap — Polaroid Template Maker (v1.1)
+# 2026 Recap — Polaroid Template Maker (v1.2)
 
 One self-contained `index.html`. No server, no sign-up, no external fonts/CDNs/images.
 Photos and videos are read in the browser only and never uploaded.
