@@ -1,4 +1,4 @@
-# 2026 Recap — Polaroid Template Maker (v1.0)
+# 2026 Recap — Polaroid Template Maker (v1.1)
 
 One self-contained `index.html`. No server, no sign-up, no external fonts/CDNs/images.
 Photos and videos are read in the browser only and never uploaded.
@@ -21,7 +21,7 @@ Backgrounds are drawn in code (original, not copied photos); you can also use yo
 1. **Add your photos** — tap the big dashed area (or drag files onto it). Up to 30;
    10–20 look best. Short videos play muted inside the polaroid. Edit each date,
    reorder with ↑ ↓, or Sort by date. Demo cards play until you add your own.
-2. **Pick a design** — Day / Night / Snow cards, plus Reel / Post / Green Screen size.
+2. **Pick a template (3 styles on the first screen) + size** — Day / Night / Snow cards, plus Reel / Post / Green Screen size.
 3. **Download your video** — one big button showing format and estimated size.
    Keep the page open while it records, then tap the green save button.
    A PNG poster of the current frame can be saved too.
@@ -52,7 +52,7 @@ and post the downloaded file itself (no screen-recording).
 
 ## Caveats
 
-- Export is real-time: a 17-second recap takes ~17 seconds to record, tab open.
+- Export is real-time: a 8-second recap takes ~8 seconds to record, tab open.
 - Browsers without `MediaRecorder` can still preview and save a PNG poster.
 
 ## Privacy
