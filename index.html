@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026 Recap — Polaroid Template Maker</title>
+<style>
+  :root{
+    --paper:#faf5ec; --card:#fffdf8; --ink:#26221c; --muted:#6f675a;
+    --accent:#b5502a; --accent-ink:#ffffff; --line:#e4dac8; --soft:#f1e8d8;
+    --ok:#1d6b4f; --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-size:16px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;
+    line-height:1.45}
+  header{padding:20px 16px 4px;max-width:1100px;margin:0 auto}
+  h1{font-family:Georgia,"Times New Roman",serif;font-size:1.7rem;margin:0 0 4px}
+  .sub{color:#574e40;margin:0;overflow-wrap:break-word;font-size:1.02rem}
+  .ver{display:inline-block;background:var(--soft);border:1px solid var(--line);
+    border-radius:999px;padding:1px 10px;font-size:.9rem;font-weight:600;vertical-align:middle}
+  main{max-width:1100px;margin:0 auto;padding:12px 16px 40px;
+    display:grid;grid-template-columns:1fr;gap:16px}
+  .previewcol{position:sticky;top:0;z-index:5;background:var(--paper);
+    padding:8px 0 4px}
+  @media(min-width:900px){main{grid-template-columns:minmax(320px,460px) 1fr;align-items:start}
+    .previewcol{top:12px}}
+  section{background:var(--card);border:1px solid var(--line);border-radius:20px;
+    padding:20px;margin-bottom:18px;box-shadow:0 6px 24px rgba(90,64,32,.08)}
+  @media(min-width:900px){canvas#stage{max-height:68vh}}
+  h2{font-size:1.3rem;margin:0 0 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .hint{color:#574e40;font-size:.98rem;margin:6px 0 0;overflow-wrap:break-word}
+  .stagewrap{background:#201d18;border-radius:var(--radius);padding:10px;text-align:center}
+  canvas#stage{max-width:100%;max-height:44vh;width:auto;height:auto;border-radius:8px;
+    background:#000;display:block;margin:0 auto}
+  .transport{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  button,.filebtn{font:inherit;font-weight:600;border:1px solid var(--line);
+    background:var(--card);color:var(--ink);border-radius:12px;padding:12px 16px;
+    min-height:48px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;
+    gap:8px;text-align:center;overflow-wrap:break-word}
+  button:active,.filebtn:active{transform:translateY(1px)}
+  button.primary,.filebtn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .seg{display:flex;gap:8px;flex-wrap:wrap}
+  .seg button{flex:1 1 30%;padding:12px 8px}
+  .seg button.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  label{display:block;font-weight:600;margin:14px 0 6px}
+  label:first-of-type{margin-top:0}
+  input[type=text],textarea{width:100%;font:inherit;padding:12px;border:1px solid var(--line);
+    border-radius:12px;background:#fff;color:var(--ink)}
+  textarea{resize:vertical;min-height:56px}
+  input[type=range]{width:100%;height:44px;accent-color:var(--accent)}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .row>*{flex:1 1 auto}
+  .progress{height:10px;background:var(--soft);border-radius:999px;overflow:hidden;margin-top:12px}
+  .progress>div{height:100%;width:0;background:var(--accent);border-radius:999px}
+  #status{margin-top:10px;font-weight:600;overflow-wrap:break-word}
+  #status.ok{color:var(--ok)}
+  ul#items{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+  ul#items li{display:flex;gap:10px;align-items:center;border:1px solid var(--line);
+    border-radius:12px;padding:8px;background:#fff}
+  .thumb{width:52px;height:64px;flex:0 0 52px;border-radius:6px;object-fit:cover;background:var(--soft)}
+  .demothumb{display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;
+    text-align:center;font-size:.65rem;padding:2px;overflow:hidden}
+  .itemmain{flex:1 1 auto;min-width:0}
+  .itemname{font-size:.95rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .itemmain input{padding:8px 10px;margin-top:4px}
+  .itembtns{display:flex;flex-direction:column;gap:4px}
+  .itembtns button{min-height:48px;min-width:48px;padding:4px 10px;border-radius:9px}
+  .check{display:flex;gap:10px;align-items:center;font-weight:600;margin-top:14px}
+  .check input{width:24px;height:24px;accent-color:var(--accent);flex:0 0 auto}
+  a.download{display:none;margin-top:12px;background:var(--ok);color:#fff;font-weight:700;
+    text-decoration:none;border-radius:12px;padding:14px 16px;text-align:center;overflow-wrap:break-word}
+  a.download.show{display:block}
+  footer{max-width:1100px;margin:0 auto;padding:0 16px 32px;color:#574e40;font-size:1rem}
+  .stepnum{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;
+    flex:0 0 38px;border-radius:50%;background:var(--accent);color:#fff;font-size:1.1rem;font-weight:800}
+  .stepnum.done{background:var(--ok)}
+  .droparea{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;
+    border:3px dashed #d8a37e;background:#fff6ea;border-radius:20px;padding:28px 16px;
+    cursor:pointer;font-weight:700;font-size:1.15rem;min-height:120px;justify-content:center}
+  .droparea small{font-weight:500;color:#574e40;font-size:1rem}
+  .droparea.drag{background:#ffe9d2;border-color:var(--accent)}
+  .designcards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .designcards button{flex-direction:column;padding:10px 6px 12px;gap:8px;border-radius:16px;
+    font-size:1rem;background:#fff}
+  .designcards button.active{border:3px solid var(--accent);background:#fff6ea;color:var(--ink)}
+  .swatch{width:100%;height:86px;border-radius:12px;position:relative;overflow:hidden;display:block}
+  .swatch::after{content:"";position:absolute;left:50%;top:16px;width:38px;height:48px;
+    margin-left:-19px;background:#fffdf6;border-radius:3px;transform:rotate(-4deg);
+    box-shadow:10px -6px 0 -2px rgba(255,253,246,.75),0 4px 10px rgba(0,0,0,.25)}
+  .sw-day{background:linear-gradient(#3f8fd2 0 45%,#7fa3c4 45% 68%,#22392e 68%)}
+  .sw-night{background:linear-gradient(#0b1026 0 55%,#5a4a63 75%,#171e33 76%)}
+  .sw-snow{background:linear-gradient(#bcd2e4 0 55%,#e4edf2 70%,#f7fafc 71%)}
+  .bigbtn{width:100%;font-size:1.2rem;padding:18px 16px;border-radius:16px;min-height:64px}
+  details{margin-top:4px}
+  summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:14px 4px;min-height:48px}
+  .tips{margin:8px 0 0;padding-left:22px}
+  .tips li{margin:8px 0}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<header>
+  <h1>2026 Recap <span class="ver">v1.0</span></h1>
+  <p class="sub">Turn your year into a polaroid recap video — like the preview below.
+  Your photos stay on your phone. Nothing is uploaded.</p>
+</header>
+
+<main>
+  <div class="previewcol">
+    <div class="stagewrap">
+      <canvas id="stage" width="1080" height="1920" aria-label="Your recap preview"></canvas>
+    </div>
+    <div class="transport">
+      <button id="playBtn" type="button">Pause</button>
+      <button id="restartBtn" type="button">Watch again</button>
+    </div>
+    <div class="progress" aria-hidden="true"><div id="progressBar"></div></div>
+    <p class="hint" id="timeLabel">0.0s / 0.0s</p>
+    <p id="status" role="status"></p>
+  </div>
+
+  <div>
+    <section aria-labelledby="h-photos">
+      <h2 id="h-photos"><span class="stepnum" id="step1Num">1</span> Add your photos</h2>
+      <label class="droparea" id="dropArea" for="fileInput">
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#b5502a" stroke-width="1.8" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5"/></svg>
+        Tap here to add photos or videos
+        <small>Up to 30 — 10 to 20 look best. They stay on your phone, nothing is uploaded.</small>
+      </label>
+      <input class="sr" type="file" id="fileInput" accept="image/*,video/*" multiple>
+      <div class="row" style="margin-top:12px">
+        <button id="demoBtn" type="button">See demo photos</button>
+        <button id="sortBtn" type="button">Sort by date</button>
+      </div>
+      <p class="hint" id="countLabel"></p>
+      <p class="hint">Short videos play inside the polaroid. You can change each date below.</p>
+      <ul id="items"></ul>
+    </section>
+
+    <section aria-labelledby="h-design">
+      <h2 id="h-design"><span class="stepnum" id="step2Num">2</span> Pick a design</h2>
+      <div class="designcards" id="designSeg">
+        <button type="button" data-design="day" class="active"><span class="swatch sw-day"></span>Day Stack</button>
+        <button type="button" data-design="night"><span class="swatch sw-night"></span>Night Fan</button>
+        <button type="button" data-design="snow"><span class="swatch sw-snow"></span>Snow Goodbye</button>
+      </div>
+      <label>Size</label>
+      <div class="seg" id="formatSeg">
+        <button type="button" data-format="reel" class="active">Reel</button>
+        <button type="button" data-format="carousel">Post 4:5</button>
+        <button type="button" data-format="green">Green Screen</button>
+      </div>
+      <p class="hint" id="formatHint">Reel is ready to post as it is. Green Screen gives you only the
+      polaroid stack on green, to place over your own background in VN or Edits.</p>
+    </section>
+
+    <section aria-labelledby="h-download">
+      <h2 id="h-download"><span class="stepnum" id="step3Num">3</span> Download your video</h2>
+      <button id="exportBtn" class="primary bigbtn" type="button">Download video</button>
+      <p class="hint" id="exportInfo"></p>
+      <div class="progress" aria-hidden="true"><div id="exportBar"></div></div>
+      <div class="row" style="margin-top:12px">
+        <button id="pngBtn" type="button">Save a photo poster (PNG)</button>
+        <button id="cancelBtn" type="button" style="display:none">Cancel</button>
+      </div>
+      <a id="downloadLink" class="download" href="#" download="2026-recap.mp4">Download your video</a>
+      <p class="hint">Making the video takes as long as the video itself. Keep this page open until it finishes.</p>
+      <h2 style="font-size:1.15rem;margin-top:20px">For best Instagram quality</h2>
+      <ol class="tips">
+        <li>Use original photos, not WhatsApp or Messenger copies.</li>
+        <li>Instagram: Profile &gt; Menu &gt; Media quality &gt; turn <strong>Upload at highest quality</strong> ON.</li>
+        <li>Post on good Wi-Fi and keep the app open until the upload finishes.</li>
+        <li>Post the downloaded file itself — don't screen-record it.</li>
+      </ol>
+      <p class="hint">Instagram always squeezes video a little. This page exports at high quality
+      so it stays as clear as possible after that.</p>
+    </section>
+
+    <section aria-labelledby="h-more">
+      <details>
+        <summary id="h-more">More options</summary>
+        <label for="titleText">Words on the left</label>
+        <input type="text" id="titleText" value="2026 Recap ⭐">
+        <label for="rightText">Words on the right</label>
+        <input type="text" id="rightText" value="year in moving frames">
+        <label for="bottomText">Words at the bottom</label>
+        <textarea id="bottomText">a year of places, people, little moments and moving frames — some memories captured, some are just lived</textarea>
+        <label for="secPer">Seconds for each photo: <span id="secPerVal">1.4s</span></label>
+        <input type="range" id="secPer" min="0.8" max="3" step="0.1" value="1.4">
+        <label for="swing">Swing amount: <span id="swingVal">50%</span></label>
+        <input type="range" id="swing" min="0" max="100" step="5" value="50">
+        <label>Your own background photo (optional)</label>
+        <div class="row">
+          <label class="filebtn" for="bgInput" style="margin:0">Choose background</label>
+          <button id="bgResetBtn" type="button">Back to mountains</button>
+        </div>
+        <input class="sr" type="file" id="bgInput" accept="image/*">
+        <label class="check" id="datesRow" style="display:none">
+          <input type="checkbox" id="showDates" checked> Show dates on polaroids (green screen)
+        </label>
+        <p class="hint">Small print: Reel and Green Screen export at 1080×1920, Post at 1080×1350,
+        30 frames per second, high bitrate. MP4 when your browser can, otherwise WebM.
+        Everything happens on your device.</p>
+      </details>
+    </section>
+  </div>
+</main>
+
+<footer>Made for Rafi · v1.0 · Photos never leave this device — there is no server and no sign-up.</footer>
+
+<script>
+"use strict";
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const easeInOut=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const easeOut=t=>1-Math.pow(1-t,3);
+function mulberry32(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;
+  let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;
+  return((t^t>>>14)>>>0)/4294967296;}}
+const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function fmtDate(ts){const d=new Date(ts);return d.getDate()+" "+MONTHS[d.getMonth()]+" "+d.getFullYear();}
+
+/* ---------- state ---------- */
+const FORMATS={reel:{w:1080,h:1920,label:"Reel 9:16 · 1080×1920"},
+  carousel:{w:1080,h:1350,label:"Carousel 4:5 · 1080×1350"},
+  green:{w:1080,h:1920,label:"Green Screen Deck 9:16 · 1080×1920"}};
+const RIGHT_DEFAULT={day:"year in moving frames",night:"Year went in a blink",snow:"Goodbye 2026"};
+const DEMO=[
+  ["Sajek","2 Jan 2026"],["Saint Martin","22 Jan 2026"],["Kodala Tea Estate","8 Feb 2026"],
+  ["Bandarban","24 Mar 2026"],["Kaptai Lake","24 Apr 2026"],["Sonadia Island","2 Jun 2026"],
+  ["Sitakund","18 Jul 2026"],["Bhatiary","18 Sep 2026"],["Dhaka","20 Oct 2026"],
+  ["Panchagarh","21 Oct 2026"],["Banglabandha","22 Oct 2026"],["Lakshmipur","6 Dec 2026"]];
+const DEMO_PALETTES=[
+  ["#7ec8e3","#e8f6fb","#3d6b8f","#274b63"],["#f6c177","#fdeeda","#b5502a","#7c3a21"],
+  ["#a8d5a2","#eef7e6","#4a7c59","#2e5238"],["#8fb8dd","#eaf3fb","#46698c","#2c465e"],
+  ["#79c7c5","#e6f7f5","#2f7f7c","#1d5451"],["#f2d492","#fdf3d8","#c08a3e","#7d5a26"],
+  ["#9fd8c9","#ecfaf4","#3f8a72","#265847"],["#f4b8a0","#fdeee6","#c06a4a","#7d4230"],
+  ["#b9c6e8","#eef1fb","#5a6ea6","#38466e"],["#cfe3b8","#f4f9e8","#7a9a52","#4c6530"],
+  ["#a5d8e6","#ecf8fb","#4a8aa0","#2c5866"],["#e8c39e","#fbf0e0","#b07a45","#6f4a28"]];
+let uid=1;
+const state={format:"reel",design:"day",items:[],playing:true,elapsed:0,lastStamp:null,
+  secPer:1.4,swing:0.5,showDates:true,customBg:null,exporting:false,exportCancel:false};
+const canvas=$("stage"),ctx=canvas.getContext("2d");
+ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
+let bgCanvas=null,bgDirty=true;
+const SNOW=(()=>{const r=mulberry32(99),a=[];
+  for(let i=0;i<130;i++)a.push({x:r(),y:r(),s:36+r()*50,r:2+r()*3.4,ph:i});return a;})();
+let textCache={key:"",title:[],right:[],bottom:[]};
+
+function demoItems(){return DEMO.map((d,i)=>({id:uid++,type:"demo",name:d[0],
+  dateLabel:d[1],sortKey:Date.parse(d[1])||0,seed:i+3,palette:DEMO_PALETTES[i%DEMO_PALETTES.length]}));}
+function totalDuration(){return Math.max(0.1,state.items.length*state.secPer);}
+
+/* ---------- procedural backgrounds ---------- */
+function ridge(c,W,H,baseY,amp,color,rng,snow){
+  c.fillStyle=color;c.beginPath();c.moveTo(0,H);
+  const pts=[];const n=9;
+  for(let i=0;i<=n;i++){const x=W*i/n;const y=baseY-amp*(0.35+rng()*0.85);pts.push([x,y]);c.lineTo(x,y);}
+  c.lineTo(W,H);c.closePath();c.fill();
+  if(snow){c.fillStyle="rgba(255,255,255,.92)";
+    pts.forEach(p=>{if(p[1]<baseY-amp*0.72){c.beginPath();c.moveTo(p[0]-52,p[1]+58);
+      c.lineTo(p[0],p[1]);c.lineTo(p[0]+52,p[1]+58);c.lineTo(p[0]+18,p[1]+40);
+      c.lineTo(p[0],p[1]+56);c.lineTo(p[0]-20,p[1]+38);c.closePath();c.fill();}});}
+}
+function pine(c,x,y,s,color,snowy){
+  c.fillStyle="#4a3826";c.fillRect(x-3*s,y-14*s,6*s,16*s);
+  c.fillStyle=color;
+  for(let i=0;i<3;i++){const w=(34-i*8)*s,ty=y-(14+i*22)*s;
+    c.beginPath();c.moveTo(x-w/2,ty);c.lineTo(x,ty-30*s);c.lineTo(x+w/2,ty);c.closePath();c.fill();
+    if(snowy){c.fillStyle="rgba(255,255,255,.85)";c.beginPath();
+      c.moveTo(x-w/4,ty-14*s);c.lineTo(x,ty-30*s);c.lineTo(x+w/4,ty-14*s);
+      c.lineTo(x,ty-8*s);c.closePath();c.fill();c.fillStyle=color;}}
+}
+function renderBackground(){
+  const {w:W,h:H}=FORMATS[state.format];
+  if(!bgCanvas)bgCanvas=document.createElement("canvas");
+  bgCanvas.width=W;bgCanvas.height=H;
+  const c=bgCanvas.getContext("2d"),rng=mulberry32(2026);
+  if(state.format==="green"){c.fillStyle="#00ff00";c.fillRect(0,0,W,H);bgDirty=false;return;}
+  if(state.customBg){drawCover(c,state.customBg,0,0,W,H);bgDirty=false;return;}
+  let g;
+  if(state.design==="day"){
+    g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,"#3f8fd2");g.addColorStop(.45,"#9fd0ee");
+    g.addColorStop(.72,"#dceef7");g.addColorStop(1,"#eef4ea");c.fillStyle=g;c.fillRect(0,0,W,H);
+    c.fillStyle="rgba(255,244,200,.9)";c.beginPath();c.arc(W*.82,H*.13,58,0,7);c.fill();
+    c.fillStyle="rgba(255,255,255,.75)";
+    [[.18,.12,150],[.55,.08,110],[.34,.2,90]].forEach(cl=>{
+      c.beginPath();c.ellipse(W*cl[0],H*cl[1],cl[2],cl[2]*.26,0,0,7);c.fill();});
+    ridge(c,W,H,H*.62,H*.3,"#7fa3c4",rng,true);
+    ridge(c,W,H,H*.74,H*.24,"#4d7296",rng,true);
+    ridge(c,W,H,H*1.02,H*.3,"#22392e",rng,false);
+    for(let i=0;i<70;i++)pine(c,rng()*W,H*.86+rng()*H*.15,.7+rng()*1.3,"#16281f",false);
+  }else if(state.design==="night"){
+    g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,"#0b1026");g.addColorStop(.55,"#1d2a4a");
+    g.addColorStop(.8,"#5a4a63");g.addColorStop(1,"#8a5f4d");c.fillStyle=g;c.fillRect(0,0,W,H);
+    for(let i=0;i<220;i++){c.fillStyle="rgba(255,255,255,"+(0.35+rng()*0.65)+")";
+      c.beginPath();c.arc(rng()*W,rng()*H*.62,1+rng()*2.2,0,7);c.fill();}
+    c.fillStyle="#f5ecd2";c.beginPath();c.arc(W*.8,H*.14,52,0,7);c.fill();
+    c.fillStyle="#141c38";c.beginPath();c.arc(W*.8+30,H*.14-14,46,0,7);c.fill();
+    ridge(c,W,H,H*.72,H*.26,"#2a3350",rng,false);
+    ridge(c,W,H,H*.88,H*.24,"#171e33",rng,false);
+    ridge(c,W,H,H*1.05,H*.26,"#0a0f1e",rng,false);
+    for(let i=0;i<50;i++)pine(c,rng()*W,H*.9+rng()*H*.12,.7+rng()*1.2,"#05080f",false);
+  }else{
+    g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,"#bcd2e4");g.addColorStop(.5,"#e4edf2");
+    g.addColorStop(1,"#f7fafc");c.fillStyle=g;c.fillRect(0,0,W,H);
+    ridge(c,W,H,H*.66,H*.3,"#a9bfd2",rng,true);
+    ridge(c,W,H,H*.8,H*.22,"#c3d3e0",rng,true);
+    c.fillStyle="#f2f7fa";c.beginPath();c.moveTo(0,H*.82);
+    c.quadraticCurveTo(W*.5,H*.74,W,H*.84);c.lineTo(W,H);c.lineTo(0,H);c.fill();
+    for(let i=0;i<16;i++){pine(c,20+rng()*W*.16,H*.62+rng()*H*.36,1.4+rng()*1.8,"#5d7a72",true);
+      pine(c,W-20-rng()*W*.16,H*.62+rng()*H*.36,1.4+rng()*1.8,"#5d7a72",true);}
+  }
+  bgDirty=false;
+}
+function drawCover(c,media,x,y,w,h){
+  c.imageSmoothingEnabled=true;c.imageSmoothingQuality="high";
+  const mw=media.videoWidth||media.naturalWidth||media.width;
+  const mh=media.videoHeight||media.naturalHeight||media.height;
+  if(!mw||!mh){c.fillStyle="#ddd";c.fillRect(x,y,w,h);return;}
+  const s=Math.max(w/mw,h/mh),sw=w/s,sh=h/s;
+  c.drawImage(media,(mw-sw)/2,(mh-sh)/2,sw,sh,x,y,w,h);
+}
+
+/* ---------- polaroid cards ---------- */
+function drawDemoScene(c,item,x,y,w,h){
+  const p=item.palette,rng=mulberry32(item.seed*77+5);
+  const g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,p[0]);g.addColorStop(1,p[1]);
+  c.fillStyle=g;c.fillRect(x,y,w,h);
+  c.fillStyle="rgba(255,248,214,.95)";c.beginPath();
+  c.arc(x+w*(0.2+rng()*0.6),y+h*0.24,w*0.09,0,7);c.fill();
+  c.fillStyle=p[2];c.beginPath();c.moveTo(x,y+h);
+  for(let i=0;i<=5;i++)c.lineTo(x+w*i/5,y+h*(0.45+rng()*0.3));
+  c.lineTo(x+w,y+h);c.closePath();c.fill();
+  c.fillStyle=p[3];c.beginPath();c.moveTo(x,y+h);
+  for(let i=0;i<=5;i++)c.lineTo(x+w*i/5,y+h*(0.68+rng()*0.2));
+  c.lineTo(x+w,y+h);c.closePath();c.fill();
+  for(let i=0;i<7;i++)pine(c,x+rng()*w,y+h*(0.86+rng()*0.12),0.55+rng()*0.7,p[3],false);
+  c.fillStyle="rgba(38,34,28,.88)";c.font="700 "+Math.round(w*0.055)+"px Georgia,serif";
+  c.textAlign="center";c.fillText(item.name,x+w/2,y+h*0.93);
+}
+function roundRect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);
+  c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function drawCard(c,item,cx,cy,cardW,rot,alpha,showDate){
+  const cardH=cardW*1.22,pad=cardW*0.055,photoH=cardH-cardW*0.24;
+  c.save();c.translate(cx,cy);c.rotate(rot);c.globalAlpha=clamp(alpha,0,1);
+  c.shadowColor="rgba(20,16,10,.38)";c.shadowBlur=34;c.shadowOffsetY=16;
+  c.fillStyle="#fffdf6";roundRect(c,-cardW/2,-cardH/2,cardW,cardH,10);c.fill();
+  c.shadowColor="transparent";c.shadowBlur=0;c.shadowOffsetY=0;
+  const px=-cardW/2+pad,py=-cardH/2+pad,pw=cardW-pad*2;
+  c.save();roundRect(c,px,py,pw,photoH,4);c.clip();
+  if(item.type==="demo")drawDemoScene(c,item,px,py,pw,photoH);
+  else if(item.el)drawCover(c,item.el,px,py,pw,photoH);
+  else{c.fillStyle="#e8e0cf";c.fillRect(px,py,pw,photoH);}
+  c.restore();
+  if(showDate){c.fillStyle="#3a342a";c.textAlign="center";
+    c.font=Math.round(cardW*0.075)+"px 'Segoe Script','Brush Script MT','Comic Sans MS',cursive";
+    c.fillText(item.dateLabel||"",0,cardH/2-cardW*0.055);}
+  c.restore();
+}
+
+/* ---------- frame ---------- */
+function wrapText(c,text,maxW){const words=String(text||"").split(/\s+/).filter(Boolean);
+  const lines=[];let line="";
+  words.forEach(w=>{const t=line?line+" "+w:w;
+    if(c.measureText(t).width>maxW&&line){lines.push(line);line=w;}else line=t;});
+  if(line)lines.push(line);return lines;}
+function drawTexts(c,W,H){
+  const title=$("titleText").value,right=$("rightText").value,bottom=$("bottomText").value;
+  const key=W+"|"+title+"|"+right+"|"+bottom;
+  c.save();c.shadowColor="rgba(10,10,20,.55)";c.shadowBlur=12;c.shadowOffsetY=3;
+  c.fillStyle="#fffaf0";
+  c.font="700 "+Math.round(W*0.052)+"px Georgia,'Times New Roman',serif";c.textAlign="left";
+  if(textCache.key!==key){c.font="700 "+Math.round(W*0.052)+"px Georgia,serif";
+    textCache={key,title:wrapText(c,title,W*0.24),right:wrapText(c,right,W*0.24),
+      bottom:wrapText(c,bottom,W*0.86)};}
+  textCache.title.forEach((l,i)=>c.fillText(l,W*0.045,H*0.40+i*W*0.062));
+  c.textAlign="right";c.font="600 "+Math.round(W*0.047)+"px Georgia,'Times New Roman',serif";
+  textCache.right.forEach((l,i)=>c.fillText(l,W*0.955,H*0.40+i*W*0.058));
+  c.textAlign="center";c.font=Math.round(W*0.031)+"px Georgia,serif";
+  const bl=textCache.bottom;
+  bl.forEach((l,i)=>c.fillText(l,W/2,H*0.955-(bl.length-1-i)*W*0.042));
+  c.restore();
+}
+function stackPos(k,W,H,cardW){
+  return{x:W/2-k*cardW*0.075,y:H*0.5-k*cardW*0.11,scale:1-k*0.035,rot:-k*0.022};}
+function drawStack(c,W,H,idx,phase,time,showDate){
+  const n=state.items.length,cardW=W*0.54;
+  const hold=0.72;let t=0;
+  if(n>1&&phase>hold)t=easeInOut((phase-hold)/(1-hold));
+  const visible=Math.min(5,n);
+  for(let k=visible-1;k>=0;k--){
+    const item=state.items[(idx+k)%n];
+    let pos;
+    if(k===0){const base=stackPos(0,W,H,cardW);
+      pos={x:lerp(base.x,W*0.86,t),y:lerp(base.y,H*0.16,t),
+        scale:lerp(1,0.82,t),rot:lerp(0,0.28,t)};}
+    else{const a=stackPos(k,W,H,cardW),b=stackPos(k-1,W,H,cardW);
+      pos={x:lerp(a.x,b.x,t),y:lerp(a.y,b.y,t),scale:lerp(a.scale,b.scale,t),
+        rot:lerp(a.rot,b.rot,t)};}
+    const sway=Math.sin(time*1.6+k*0.9)*0.012*state.swing*2;
+    drawCard(c,item,pos.x,pos.y+Math.sin(time*1.3+k)*6*state.swing,
+      cardW*pos.scale,pos.rot+sway,k===0?1-t*0.15:1,showDate);
+  }
+}
+function drawFan(c,W,H,idx,phase,time){
+  const n=state.items.length,cardW=W*0.46,hold=0.72;let t=0;
+  if(n>1&&phase>hold)t=easeInOut((phase-hold)/(1-hold));
+  const cards=[];
+  for(let off=-3;off<=3;off++){
+    const item=state.items[((idx+off)%n+n)%n];
+    const o=off-t,ao=Math.abs(o);
+    const pop=ao<1?easeOut(1-ao):0;
+    cards.push({item,o,ao,
+      x:W/2+o*cardW*0.44,
+      y:H*0.60+ao*H*0.045-pop*H*0.085+Math.sin(time*1.4+off)*5*state.swing,
+      scale:lerp(0.66,1.12,pop)*(1-Math.min(ao,3)*0.045),
+      rot:o*0.16+Math.sin(time*1.2+off*1.3)*0.01*state.swing*2});
+  }
+  cards.sort((a,b)=>b.ao-a.ao).forEach(cd=>
+    drawCard(c,cd.item,cd.x,cd.y,cardW*cd.scale,cd.rot,1,true));
+}
+function drawFrame(timeSec){
+  const {w:W,h:H}=FORMATS[state.format];
+  if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H;bgDirty=true;}
+  if(bgDirty||!bgCanvas)renderBackground();
+  ctx.drawImage(bgCanvas,0,0);
+  const n=state.items.length;
+  if(n){
+    const slot=Math.floor(timeSec/state.secPer)%n;
+    const phase=(timeSec/state.secPer)%1;
+    if(state.format==="green")drawStack(ctx,W,H,slot,phase,timeSec,state.showDates);
+    else if(state.design==="night")drawFan(ctx,W,H,slot,phase,timeSec);
+    else drawStack(ctx,W,H,slot,phase,timeSec,true);
+  }
+  if(state.format!=="green"){
+    drawTexts(ctx,W,H);
+    if(state.design==="snow"&&!state.customBg){
+      ctx.fillStyle="rgba(255,255,255,.9)";
+      for(const f of SNOW){const sy=((f.y*H+timeSec*f.s)%H);
+        ctx.beginPath();ctx.arc(f.x*W+Math.sin(timeSec+f.ph)*14,sy,f.r,0,7);ctx.fill();}
+    }
+  }
+}
+
+/* ---------- preview loop ---------- */
+function updateSteps(exported){
+  const own=state.items.some(i=>i.type!=="demo");
+  const s1=$("step1Num"),s2=$("step2Num"),s3=$("step3Num");
+  if(s1){s1.textContent=own?"✓":"1";s1.className="stepnum"+(own?" done":"");}
+  if(s2){s2.textContent=own?"✓":"2";s2.className="stepnum"+(own?" done":"");}
+  if(s3&&exported){s3.textContent="✓";s3.className="stepnum done";}
+}
+function setStatus(msg,ok){const s=$("status");s.textContent=msg;s.className=ok?"ok":"";}
+function tick(stamp){
+  requestAnimationFrame(tick);
+  if(state.lastStamp==null)state.lastStamp=stamp;
+  const dt=(stamp-state.lastStamp)/1000;state.lastStamp=stamp;
+  if(state.playing)state.elapsed+=dt;
+  const total=totalDuration(),t=state.elapsed%total;
+  drawFrame(t);
+  $("progressBar").style.width=(t/total*100)+"%";
+  $("timeLabel").textContent=t.toFixed(1)+"s / "+total.toFixed(1)+"s · "+
+    FORMATS[state.format].label+" · "+state.items.length+" item(s)";
+}
+
+/* ---------- item list UI ---------- */
+function renderList(){
+  const ul=$("items");ul.innerHTML="";
+  $("countLabel").textContent=state.items.length+" / 30 added";
+  updateSteps(false);
+  state.items.forEach((item,i)=>{
+    const li=document.createElement("li");
+    let thumb;
+    if(item.type==="demo"){thumb=document.createElement("div");
+      thumb.className="thumb demothumb";thumb.textContent=item.name;
+      thumb.style.background=item.palette[2];}
+    else if(item.type==="video"){thumb=document.createElement("video");
+      thumb.className="thumb";thumb.src=item.url;thumb.muted=true;thumb.playsInline=true;}
+    else{thumb=document.createElement("img");thumb.className="thumb";thumb.src=item.url;thumb.alt="";}
+    const main=document.createElement("div");main.className="itemmain";
+    const nm=document.createElement("div");nm.className="itemname";
+    nm.textContent=(i+1)+". "+item.name+(item.type==="video"?" (video)":"");
+    const date=document.createElement("input");date.type="text";date.value=item.dateLabel;
+    date.setAttribute("aria-label","Date label for "+item.name);
+    date.addEventListener("input",()=>{item.dateLabel=date.value;});
+    main.appendChild(nm);main.appendChild(date);
+    const btns=document.createElement("div");btns.className="itembtns";
+    [["↑","Move up",()=>moveItem(i,-1)],["↓","Move down",()=>moveItem(i,1)],
+     ["✕","Remove",()=>removeItem(i)]].forEach(([txt,label,fn])=>{
+      const b=document.createElement("button");b.type="button";b.textContent=txt;
+      b.setAttribute("aria-label",label+" "+item.name);b.addEventListener("click",fn);
+      btns.appendChild(b);});
+    li.appendChild(thumb);li.appendChild(main);li.appendChild(btns);ul.appendChild(li);
+  });
+  updateExportInfo();
+}
+function moveItem(i,dir){const j=i+dir;if(j<0||j>=state.items.length)return;
+  const tmp=state.items[i];state.items[i]=state.items[j];state.items[j]=tmp;renderList();}
+function removeItem(i){const it=state.items[i];
+  if(it.url)URL.revokeObjectURL(it.url);state.items.splice(i,1);
+  if(!state.items.length)state.items=demoItems();
+  renderList();setStatus("Removed. "+state.items.length+" item(s) left.");}
+
+/* ---------- uploads ---------- */
+function loadMedia(file){
+  return new Promise(resolve=>{
+    const url=URL.createObjectURL(file),isVideo=file.type.startsWith("video/");
+    const el=document.createElement(isVideo?"video":"img");
+    const done=ok=>resolve(ok?{id:uid++,type:isVideo?"video":"image",name:file.name,url,el,
+      dateLabel:fmtDate(file.lastModified||Date.now()),sortKey:file.lastModified||0}:null);
+    if(isVideo){el.muted=true;el.loop=true;el.playsInline=true;el.autoplay=true;
+      el.onloadeddata=()=>{el.play&&el.play().catch(()=>{});done(true);};
+      el.onerror=()=>done(false);el.src=url;}
+    else if(window.createImageBitmap){
+      createImageBitmap(file).then(bmp=>resolve({id:uid++,type:"image",name:file.name,url,el:bmp,
+        dateLabel:fmtDate(file.lastModified||Date.now()),sortKey:file.lastModified||0}))
+        .catch(()=>{el.onload=()=>done(true);el.onerror=()=>done(false);el.src=url;});}
+    else{el.onload=()=>{if(el.decode)el.decode().then(()=>done(true)).catch(()=>done(true));
+        else done(true);};
+      el.onerror=()=>done(false);el.src=url;}
+  });
+}
+async function addFiles(fileList){
+  const files=Array.from(fileList||[]);
+  if(!files.length)return;
+  const room=30-state.items.filter(i=>i.type!=="demo").length;
+  const wasDemo=state.items.every(i=>i.type==="demo");
+  const take=files.slice(0,wasDemo?30:Math.max(0,room));
+  if(!take.length){setStatus("Already at 30 items — remove some first.");return;}
+  setStatus("Loading "+take.length+" file(s)…");
+  const loaded=(await Promise.all(take.map(loadMedia))).filter(Boolean);
+  if(!loaded.length){setStatus("Those files could not be read. Try JPG, PNG, MP4 or WebM.");return;}
+  state.items=wasDemo?loaded:state.items.concat(loaded).slice(0,30);
+  state.elapsed=0;renderList();
+  setStatus("Added "+loaded.length+" item(s). They stay on this device.",true);
+}
+
+/* ---------- export ---------- */
+function pickMime(){
+  if(typeof MediaRecorder==="undefined")return null;
+  const candidates=["video/mp4;codecs=avc1.640028","video/mp4;codecs=avc1","video/mp4",
+    "video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"];
+  for(const m of candidates){try{if(MediaRecorder.isTypeSupported(m))return m;}catch(e){}}
+  return "";
+}
+function exportBitrate(){return state.format==="carousel"?12000000:14000000;}
+function estSizeMB(){return exportBitrate()*totalDuration()/8/1048576;}
+function updateExportInfo(){
+  const mime=pickMime(),total=totalDuration().toFixed(1);
+  const isMp4=mime&&mime.startsWith("video/mp4");
+  $("exportInfo").textContent=mime===null
+    ?"This browser cannot make video. The preview and PNG poster still work — try Chrome for video."
+    :(isMp4?"MP4":"WebM")+" · "+FORMATS[state.format].label+" · 30fps · "+
+     (exportBitrate()/1000000)+" Mbps · about "+total+"s · about "+estSizeMB().toFixed(0)+" MB."+
+     (isMp4?"":" WebM may need converting before Instagram accepts it — Chrome usually gives MP4.");
+  $("exportBtn").textContent=mime===null?"Download video"
+    :"Download video · "+(isMp4?"MP4":"WebM")+" · about "+estSizeMB().toFixed(0)+" MB";
+  $("exportBtn").disabled=mime===null||state.exporting;
+}
+function startExport(){
+  const mime=pickMime();
+  if(mime===null||!canvas.captureStream){
+    setStatus("Video export is not supported in this browser. PNG poster still works.");return;}
+  const ext=mime.startsWith("video/mp4")?"mp4":"webm";
+  const total=totalDuration();
+  state.exporting=true;state.exportCancel=false;state.elapsed=0;state.playing=true;
+  $("playBtn").textContent="Pause";
+  $("cancelBtn").style.display="";$("downloadLink").className="download";
+  updateExportInfo();
+  const stream=canvas.captureStream(30);
+  const rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:exportBitrate()}
+    :{videoBitsPerSecond:exportBitrate()});
+  const chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+  const started=performance.now();
+  const timer=setInterval(()=>{
+    const p=clamp((performance.now()-started)/(total*1000),0,1);
+    $("exportBar").style.width=(p*100)+"%";
+    setStatus("Making your video… "+Math.round(p*100)+"% — keep this page open.");
+    if(p>=1){clearInterval(timer);if(rec.state!=="inactive")rec.stop();}
+  },200);
+  rec.onstop=()=>{
+    clearInterval(timer);state.exporting=false;$("cancelBtn").style.display="none";
+    $("exportBar").style.width="0%";updateExportInfo();
+    if(state.exportCancel){setStatus("Export cancelled. Nothing was saved.");return;}
+    const blob=new Blob(chunks,{type:mime||"video/webm"});
+    const link=$("downloadLink");
+    link.href=URL.createObjectURL(blob);
+    link.download="2026-recap-"+state.format+"."+ext;
+    link.textContent="Tap to save your "+ext.toUpperCase()+" video ("+
+      (blob.size/1048576).toFixed(1)+" MB)";
+    link.className="download show";updateSteps(true);
+    setStatus("Done ("+(rec.mimeType||mime||ext)+", "+
+      (blob.size/1048576).toFixed(1)+" MB) — tap the green button to save it.",true);
+  };
+  $("cancelBtn").onclick=()=>{state.exportCancel=true;
+    if(rec.state!=="inactive")rec.stop();};
+  rec.start();
+  setStatus("Making your video… 0% — keep this page open.");
+}
+function downloadPng(){
+  drawFrame(state.elapsed%totalDuration());
+  canvas.toBlob(blob=>{
+    if(!blob){setStatus("PNG export failed in this browser.");return;}
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);a.download="2026-recap-poster.png";
+    document.body.appendChild(a);a.click();a.remove();
+    setStatus("PNG poster saved.",true);
+  },"image/png");
+}
+
+/* ---------- controls ---------- */
+function segWire(id,attr,fn){
+  $(id).querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
+    $(id).querySelectorAll("button").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active");fn(b.dataset[attr]);}));
+}
+segWire("formatSeg","format",f=>{state.format=f;bgDirty=true;state.elapsed=0;
+  $("datesRow").style.display=f==="green"?"flex":"none";updateExportInfo();});
+segWire("designSeg","design",d=>{state.design=d;bgDirty=true;
+  $("rightText").value=RIGHT_DEFAULT[d];});
+$("showDates").addEventListener("change",e=>{state.showDates=e.target.checked;});
+$("fileInput").addEventListener("change",e=>{addFiles(e.target.files);e.target.value="";});
+$("demoBtn").addEventListener("click",()=>{state.items=demoItems();state.elapsed=0;
+  renderList();setStatus("Demo photos loaded — add your own any time.",true);});
+$("sortBtn").addEventListener("click",()=>{
+  state.items.sort((a,b)=>(a.sortKey||0)-(b.sortKey||0));renderList();
+  setStatus("Sorted by date.",true);});
+$("bgInput").addEventListener("change",e=>{
+  const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;
+  const img=new Image();img.onload=()=>{state.customBg=img;bgDirty=true;
+    setStatus("Your background is on. Reset brings the mountains back.",true);};
+  img.onerror=()=>setStatus("That background image could not be read.");
+  img.src=URL.createObjectURL(f);});
+$("bgResetBtn").addEventListener("click",()=>{state.customBg=null;bgDirty=true;
+  setStatus("Background reset to the drawn scene.",true);});
+$("secPer").addEventListener("input",e=>{state.secPer=parseFloat(e.target.value);
+  $("secPerVal").textContent=state.secPer.toFixed(1)+"s";updateExportInfo();});
+$("swing").addEventListener("input",e=>{state.swing=parseInt(e.target.value,10)/100;
+  $("swingVal").textContent=e.target.value+"%";});
+$("playBtn").addEventListener("click",()=>{state.playing=!state.playing;
+  $("playBtn").textContent=state.playing?"Pause":"Play";
+  state.items.forEach(i=>{if(i.type==="video"&&i.el){
+    if(state.playing)i.el.play&&i.el.play().catch(()=>{});else i.el.pause&&i.el.pause();}});});
+$("restartBtn").addEventListener("click",()=>{state.elapsed=0;});
+$("exportBtn").addEventListener("click",startExport);
+const dropArea=$("dropArea");
+["dragenter","dragover"].forEach(ev=>dropArea.addEventListener(ev,e=>{
+  e.preventDefault();dropArea.classList.add("drag");}));
+["dragleave","drop"].forEach(ev=>dropArea.addEventListener(ev,e=>{
+  e.preventDefault();dropArea.classList.remove("drag");}));
+dropArea.addEventListener("drop",e=>addFiles(e.dataTransfer&&e.dataTransfer.files));
+$("pngBtn").addEventListener("click",downloadPng);
+
+/* ---------- init ---------- */
+state.items=demoItems();
+renderList();updateExportInfo();
+setStatus("Demo is playing. Add your photos to make it yours.",true);
+requestAnimationFrame(tick);
+
+/* exposed for automated smoke tests */
+window.__recap={state,drawFrame,totalDuration,pickMime,demoItems,FORMATS,exportBitrate,estSizeMB};
+</script>
+</body>
+</html>
